@@ -1,0 +1,6642 @@
+{
+	"openapi": "3.2.0",
+	"info": {
+		"title": "Ret | v1",
+		"version": "1.0.0"
+	},
+	"servers": [
+		{
+			"url": "http://localhost:5000"
+		}
+	],
+	"paths": {
+		"/culture/set": {
+			"get": {
+				"tags": ["Ret"],
+				"parameters": [
+					{
+						"name": "culture",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "returnUrl",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				}
+			}
+		},
+		"/register": {
+			"post": {
+				"tags": ["Identity"],
+				"summary": "Register an user",
+				"description": "Authenticated by the global API key. Nexus generates the user id and creates the user.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/RegisterUserRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccessTokenResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/HttpValidationProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/login": {
+			"post": {
+				"tags": ["Identity"],
+				"summary": "Login",
+				"description": "Login with email and password",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/LoginRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccessTokenResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/refresh": {
+			"post": {
+				"tags": ["Identity"],
+				"summary": "Refresh access token",
+				"description": "Refresh an expired access token using a refresh token.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/RefreshTokenRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccessTokenResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/confirmEmail": {
+			"get": {
+				"tags": ["Identity"],
+				"summary": "Confirm user's email",
+				"description": "Confirm a user's email address with a confirmation code.",
+				"operationId": "MapCustomIdentityApi-confirmEmail",
+				"parameters": [
+					{
+						"name": "userId",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "code",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "changedEmail",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/resendConfirmationEmail": {
+			"post": {
+				"tags": ["Identity"],
+				"summary": "Resend confirmation email",
+				"description": "Resend the email confirmation link to a user's email address.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ResendConfirmationEmailRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				}
+			}
+		},
+		"/forgotPassword": {
+			"post": {
+				"tags": ["Identity"],
+				"summary": "Request a password reset",
+				"description": "Request a password reset for a user by providing their email address.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ForgotPasswordRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/HttpValidationProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/resetPassword": {
+			"post": {
+				"tags": ["Identity"],
+				"summary": "Reset user password",
+				"description": "Reset a user's password using a reset code.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ResetPasswordRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/HttpValidationProblemDetails"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/manage/2fa": {
+			"post": {
+				"tags": ["Identity"],
+				"summary": "Manage two-factor authentication (2FA)",
+				"description": "Enable or disable two-factor authentication for the current user.",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TwoFactorRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TwoFactorResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/problem+json": {
+								"schema": {
+									"$ref": "#/components/schemas/HttpValidationProblemDetails"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/organizations": {
+			"post": {
+				"tags": ["Organizations"],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOrganizationRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateOrganizationResponse"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Conflict"
+					}
+				}
+			}
+		},
+		"/organizations/current": {
+			"get": {
+				"tags": ["Organizations"],
+				"summary": "Gets the current organization.",
+				"description": "Returns the authenticated user's organization with a 30 minute read URL for its logo.",
+				"operationId": "GetCurrentOrganization",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OrganizationProfileResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"put": {
+				"tags": ["Organizations"],
+				"summary": "Updates the current organization.",
+				"description": "Updates the authenticated user's organization profile, address, contact and logo.",
+				"operationId": "UpdateCurrentOrganization",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateOrganizationProfileRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/organizations/current/logo-upload": {
+			"post": {
+				"tags": ["Organizations"],
+				"summary": "Creates an organization logo upload URL.",
+				"description": "Returns a presigned URL to upload the organization logo and the key to save on the organization.",
+				"operationId": "CreateOrganizationLogoUpload",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOrganizationLogoUploadRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateOrganizationLogoUploadResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				}
+			}
+		},
+		"/api/proposals": {
+			"post": {
+				"tags": ["Proposals"],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateNewProposalRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateNewProposalResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/proposals/{id}": {
+			"get": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/GetProposalByIdUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"patch": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/EditProposalUsecaseRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/proposals/{id}/status/pending": {
+			"patch": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/MarkProposalAsPendingUsecaseRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/proposals/{id}/status/in-transit": {
+			"patch": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/proposals/{id}/status/delivered": {
+			"patch": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/proposals/{id}/status/cancel": {
+			"patch": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/proposals/cards": {
+			"get": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "statuses",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/ProposalStatus"
+							}
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListProposalCardsUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/proposals/cards/{status}": {
+			"get": {
+				"tags": ["Proposals"],
+				"parameters": [
+					{
+						"name": "status",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32",
+							"default": 1
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32",
+							"default": 10
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListProposalColumnCardsUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/clients": {
+			"get": {
+				"tags": ["Clients"],
+				"summary": "Lists the names of all clients.",
+				"description": "Returns a paginated list of client names.",
+				"operationId": "ListClientNames",
+				"parameters": [
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListClientNamesUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"post": {
+				"tags": ["Clients"],
+				"summary": "Creates a client.",
+				"description": "Creates a client in the authenticated user's organization.",
+				"operationId": "CreateClient",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateClientRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateClientResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				}
+			}
+		},
+		"/api/clients/details": {
+			"get": {
+				"tags": ["Clients"],
+				"summary": "Lists clients with contact and address information.",
+				"description": "Returns an infinitely pageable list of clients for the authenticated user's organization.",
+				"operationId": "ListClients",
+				"parameters": [
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListClientsResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				}
+			}
+		},
+		"/api/clients/{id}": {
+			"get": {
+				"tags": ["Clients"],
+				"summary": "Gets the details of a client.",
+				"description": "Returns the details of a client by its ID.",
+				"operationId": "GetClientDetails",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/GetClientDetailsUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"put": {
+				"tags": ["Clients"],
+				"summary": "Updates a client.",
+				"description": "Updates a client in the authenticated user's organization.",
+				"operationId": "UpdateClient",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateClientRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Clients"],
+				"summary": "Deletes a client.",
+				"description": "Soft deletes a client from the authenticated user's organization.",
+				"operationId": "DeleteClient",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/carriers": {
+			"get": {
+				"tags": ["Carriers"],
+				"summary": "Lists carrier names.",
+				"description": "Returns paginated carrier names.",
+				"operationId": "ListCarrierNames",
+				"parameters": [
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListCarrierNamesUsecaseResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"post": {
+				"tags": ["Carriers"],
+				"summary": "Creates a carrier.",
+				"description": "Creates a carrier in the authenticated user's organization.",
+				"operationId": "CreateCarrier",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateCarrierRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateCarrierResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				}
+			}
+		},
+		"/api/carriers/details": {
+			"get": {
+				"tags": ["Carriers"],
+				"summary": "Lists carriers with details.",
+				"description": "Returns paginated carrier details.",
+				"operationId": "ListCarrierDetails",
+				"parameters": [
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseClientOfCarrierDetailsResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				}
+			}
+		},
+		"/api/carriers/{carrierId}": {
+			"get": {
+				"tags": ["Carriers"],
+				"summary": "Gets carrier details.",
+				"description": "Returns one carrier.",
+				"operationId": "GetCarrierDetails",
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CarrierDetailsResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"put": {
+				"tags": ["Carriers"],
+				"summary": "Updates a carrier.",
+				"description": "Updates one carrier.",
+				"operationId": "UpdateCarrier",
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CarrierMutationRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Carriers"],
+				"summary": "Deletes a carrier.",
+				"description": "Soft deletes one carrier.",
+				"operationId": "DeleteCarrier",
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/carriers/{carrierId}/fleets": {
+			"get": {
+				"tags": ["Fleets"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32",
+							"default": 1
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32",
+							"default": 10
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListFleetUsecaseResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"post": {
+				"tags": ["Fleets"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateFleetRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateFleetUsecaseResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				}
+			}
+		},
+		"/api/carriers/{carrierId}/fleets/{fleetId}": {
+			"get": {
+				"tags": ["Fleets"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "fleetId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/GetFleetDetailsUsecaseResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"put": {
+				"tags": ["Fleets"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "fleetId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateFleetRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Fleets"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "fleetId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/deliveries": {
+			"post": {
+				"tags": ["Deliveries"],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateDeliveryRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateDeliveryResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			},
+			"get": {
+				"tags": ["Deliveries"],
+				"parameters": [
+					{
+						"name": "statuses",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/DeliveryStatus"
+							}
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListDeliveriesResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/deliveries/import": {
+			"post": {
+				"tags": ["Deliveries"],
+				"requestBody": {
+					"content": {
+						"multipart/form-data": {
+							"schema": {
+								"required": ["file"],
+								"type": "object",
+								"properties": {
+									"file": {
+										"$ref": "#/components/schemas/IFormFile"
+									}
+								}
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ImportDeliveriesResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/deliveries/summaries": {
+			"get": {
+				"tags": ["Deliveries"],
+				"summary": "List active delivery summaries",
+				"description": "Returns the total, pending, and in-transit delivery counts for the authenticated organization.",
+				"operationId": "ListDeliverySummaries",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListDeliverySummariesResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					}
+				}
+			}
+		},
+		"/api/deliveries/{deliveryId}": {
+			"get": {
+				"tags": ["Deliveries"],
+				"parameters": [
+					{
+						"name": "deliveryId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/GetDeliveryDetailsResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"put": {
+				"tags": ["Deliveries"],
+				"parameters": [
+					{
+						"name": "deliveryId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateDeliveryRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"409": {
+						"description": "Conflict"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/deliveries/{deliveryId}/pdf": {
+			"get": {
+				"tags": ["Deliveries"],
+				"summary": "Export a delivery as PDF",
+				"description": "Generates a vertical PDF document with all the delivery information for the authenticated organization.",
+				"operationId": "GetDeliveryPdf",
+				"parameters": [
+					{
+						"name": "deliveryId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/deliveries/cards/columns": {
+			"get": {
+				"tags": ["Deliveries"],
+				"parameters": [
+					{
+						"name": "statuses",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/DeliveryStatus"
+							}
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListDeliveryCardsUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/deliveries/{deliveryId}/cancel": {
+			"patch": {
+				"tags": ["Deliveries"],
+				"summary": "Cancel a delivery",
+				"description": "Cancels a delivery that has not been finished or assigned to a trip, recording the cancellation reason and note.",
+				"operationId": "CancelDelivery",
+				"parameters": [
+					{
+						"name": "deliveryId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CancelDeliveryRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/deliveries/{deliveryId}/approve": {
+			"post": {
+				"tags": ["Deliveries"],
+				"summary": "Approve a delivery quote",
+				"description": "Moves a quote delivery to the pending status so it can be assigned to a trip.",
+				"operationId": "ApproveDelivery",
+				"parameters": [
+					{
+						"name": "deliveryId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					},
+					"409": {
+						"description": "Conflict"
+					}
+				}
+			}
+		},
+		"/api/search": {
+			"get": {
+				"tags": ["Search"],
+				"summary": "Search active deliveries and trips",
+				"description": "Searches active deliveries by delivery or client information and active trips by carrier name.",
+				"operationId": "SearchOperations",
+				"parameters": [
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/SearchOperationsResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/deliveries/external/{externalDeliveryLinkId}": {
+			"get": {
+				"tags": ["Deliveries"],
+				"summary": "Get a delivery through its external link",
+				"description": "Returns the public delivery information for the external link. Requires no authentication.",
+				"operationId": "GetExternalDelivery",
+				"parameters": [
+					{
+						"name": "externalDeliveryLinkId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/GetExternalDeliveryResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/deliveries/external/{externalDeliveryLinkId}/approve": {
+			"post": {
+				"tags": ["Deliveries"],
+				"summary": "Approve a delivery through its external link",
+				"description": "Approves a quote through the external link, moves it to the client approved status, and records LGPD evidence. Requires no authentication.",
+				"operationId": "ApproveExternalDelivery",
+				"parameters": [
+					{
+						"name": "externalDeliveryLinkId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"404": {
+						"description": "Not Found"
+					},
+					"409": {
+						"description": "Conflict"
+					}
+				}
+			}
+		},
+		"/api/dashboard": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "Get dashboard metrics",
+				"description": "Returns trip completion, top clients, and overdue unassigned delivery metrics for a date range.",
+				"operationId": "GetDashboard",
+				"parameters": [
+					{
+						"name": "fromDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DashboardResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/dashboard/overview": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "Get dashboard overview metrics",
+				"description": "Returns delivery, completed delivery, and trip metrics with period-over-period variance.",
+				"operationId": "GetDashboardOverview",
+				"parameters": [
+					{
+						"name": "fromDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DashboardOverviewResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/dashboard/top-clients": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "Get top dashboard clients",
+				"description": "Returns the five clients with the most deliveries in a date range.",
+				"operationId": "GetDashboardTopClients",
+				"parameters": [
+					{
+						"name": "fromDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/DashboardClientItem"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/dashboard/late-deliveries": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "Get late dashboard deliveries",
+				"description": "Returns late unassigned deliveries grouped by date.",
+				"operationId": "GetDashboardLateDeliveries",
+				"parameters": [
+					{
+						"name": "fromDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/DashboardLateDeliveryItem"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/dashboard/top-carriers": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "Get top dashboard carriers",
+				"description": "Returns the five carriers with the most deliveries in a date range.",
+				"operationId": "GetDashboardTopCarriers",
+				"parameters": [
+					{
+						"name": "fromDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/DashboardCarrierItem"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/dashboard/earnings": {
+			"get": {
+				"tags": ["Dashboard"],
+				"summary": "Get dashboard earnings",
+				"description": "Returns earnings, carrier repass, profit, and period-over-period variance.",
+				"operationId": "GetDashboardEarnings",
+				"parameters": [
+					{
+						"name": "fromDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DashboardEarningsResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/trips": {
+			"post": {
+				"tags": ["Trips"],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateNewTripRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CreateNewTripResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/trips/{tripId}": {
+			"put": {
+				"tags": ["Trips"],
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateTripRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			},
+			"get": {
+				"tags": ["Trips"],
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "deliveryStatuses",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/DeliveryStatus"
+							}
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/GetTripDetailsUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/trips/cards": {
+			"get": {
+				"tags": ["Trips"],
+				"parameters": [
+					{
+						"name": "statuses",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/TripStatus"
+							}
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListTripsCardsUsecaseResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/trips/{tripId}/deliveries": {
+			"get": {
+				"tags": ["Trips"],
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "statuses",
+						"in": "query",
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/DeliveryStatus"
+							}
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseClientOfGetTripDetailsUsecaseResponseDelivery"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/trips/{tripId}/pdf": {
+			"get": {
+				"tags": ["Trips"],
+				"summary": "Export a trip as PDF",
+				"description": "Generates a vertical PDF document with the trip information, its financials, deliveries, and status history.",
+				"operationId": "GetTripPdf",
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/trips/{tripId}/deliveries/{deliveryId}": {
+			"patch": {
+				"tags": ["Trips"],
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "deliveryId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ChangeTripDeliveryStatusUsecaseRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/trips/{tripId}/mark-as-in-progress": {
+			"patch": {
+				"tags": ["Trips"],
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/trips/{tripId}/mark-as-completed": {
+			"patch": {
+				"tags": ["Trips"],
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/trips/{tripId}/mark-as-cancelled": {
+			"patch": {
+				"tags": ["Trips"],
+				"summary": "Cancel a trip",
+				"description": "Cancels a pending or in progress trip, keeping the informed deliveries as completed and returning the others to the queue. Records the cancellation reason and message in the trip history.",
+				"operationId": "MarkTripAsCancelled",
+				"parameters": [
+					{
+						"name": "tripId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/MarkTripAsCancelledRequestBody"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"401": {
+						"description": "Unauthorized"
+					},
+					"422": {
+						"description": "Unprocessable Entity"
+					}
+				}
+			}
+		},
+		"/api/summaries/internal-deliveries-summary": {
+			"get": {
+				"tags": ["ListInternalDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListInternalDeliverySummaryResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/summaries/internal-deliveries-summary.csv": {
+			"get": {
+				"tags": ["ListInternalDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/summaries/internal-deliveries-summary.pdf": {
+			"get": {
+				"tags": ["ListInternalDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/summaries/external-deliveries-summary": {
+			"get": {
+				"tags": ["ListExternalDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListExternalDeliverySummaryResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/summaries/external-deliveries-summary.csv": {
+			"get": {
+				"tags": ["ListExternalDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/summaries/external-deliveries-summary.pdf": {
+			"get": {
+				"tags": ["ListExternalDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "carrierId",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/api/summaries/client-deliveries-summary": {
+			"get": {
+				"tags": ["ListClientDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "clientId",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ListClientDeliverySummaryResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/summaries/client-deliveries-summary.csv": {
+			"get": {
+				"tags": ["ListClientDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "clientId",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					}
+				}
+			}
+		},
+		"/api/summaries/client-deliveries-summary.pdf": {
+			"get": {
+				"tags": ["ListClientDeliverySummaryActionEndpoint"],
+				"parameters": [
+					{
+						"name": "clientId",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "searchTerm",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "fromDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "toDate",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						}
+					},
+					{
+						"name": "deliveryDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "tripDisplayId",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "invoice",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "pageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"401": {
+						"description": "Unauthorized"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		},
+		"/financial/costs/fleet": {
+			"post": {
+				"tags": ["Fleet Costs"],
+				"summary": "Creates fleet costs.",
+				"description": "Creates one or more costs for a fleet in the authenticated organization.",
+				"operationId": "CreateFleetCosts",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateFleetCostRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					}
+				}
+			},
+			"get": {
+				"tags": ["Fleet Costs"],
+				"summary": "Lists fleet costs.",
+				"description": "Lists paginated costs for fleets in the authenticated organization.",
+				"operationId": "ListFleetCosts",
+				"parameters": [
+					{
+						"name": "fleetId",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					{
+						"name": "PageSize",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					},
+					{
+						"name": "Page",
+						"in": "query",
+						"required": true,
+						"schema": {
+							"pattern": "^-?(?:0|[1-9]\\d*)$",
+							"type": ["integer", "string"],
+							"format": "int32"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OffsetPaginationResponseOfFleetCostResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/financial/costs/fleet/{costId}": {
+			"get": {
+				"tags": ["Fleet Costs"],
+				"summary": "Gets a fleet cost.",
+				"description": "Gets one fleet cost from the authenticated organization.",
+				"operationId": "GetFleetCostDetails",
+				"parameters": [
+					{
+						"name": "costId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/FleetCostDetailsResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"put": {
+				"tags": ["Fleet Costs"],
+				"summary": "Updates a fleet cost.",
+				"description": "Updates the total, payment date, and description of a fleet cost.",
+				"operationId": "UpdateFleetCost",
+				"parameters": [
+					{
+						"name": "costId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateFleetCostRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Fleet Costs"],
+				"summary": "Deletes a fleet cost.",
+				"description": "Deletes a fleet cost from the authenticated organization.",
+				"operationId": "DeleteFleetCost",
+				"parameters": [
+					{
+						"name": "costId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"400": {
+						"description": "Bad Request"
+					},
+					"404": {
+						"description": "Not Found"
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"AccessTokenResponse": {
+				"required": ["accessToken", "expiresIn", "refreshToken"],
+				"type": "object",
+				"properties": {
+					"tokenType": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"expiresIn": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int64"
+					},
+					"refreshToken": {
+						"type": "string"
+					}
+				}
+			},
+			"Address": {
+				"type": "object",
+				"properties": {
+					"street": {
+						"type": "string"
+					},
+					"number": {
+						"type": "string"
+					},
+					"district": {
+						"type": "string"
+					},
+					"zipCode": {
+						"type": "string"
+					},
+					"city": {
+						"type": "string"
+					},
+					"state": {
+						"type": "string"
+					}
+				}
+			},
+			"CancelDeliveryRequestBody": {
+				"required": ["reason", "note"],
+				"type": "object",
+				"properties": {
+					"reason": {
+						"$ref": "#/components/schemas/CancellationReason"
+					},
+					"note": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"CancellationReason": {
+				"enum": [
+					"ClientCancelled",
+					"ClientUnavailable",
+					"ClientAddressIncorrect",
+					"CarrierUnavailable",
+					"VehicleBreakdown",
+					"WeatherConditions",
+					"Other",
+					null
+				]
+			},
+			"CarrierDetailsResponse": {
+				"required": [
+					"id",
+					"name",
+					"type",
+					"address",
+					"document",
+					"phoneNumber",
+					"email",
+					"contactName"
+				],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/CarrierType"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"document": {
+						"type": "string"
+					},
+					"phoneNumber": {
+						"type": ["null", "string"]
+					},
+					"email": {
+						"type": "string"
+					},
+					"contactName": {
+						"type": "string"
+					}
+				}
+			},
+			"CarrierMutationRequestBody": {
+				"required": ["name", "address", "document", "phoneNumber", "email", "contactName", "type"],
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"document": {
+						"type": "string"
+					},
+					"phoneNumber": {
+						"type": ["null", "string"]
+					},
+					"email": {
+						"type": "string"
+					},
+					"contactName": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/CarrierType"
+					}
+				}
+			},
+			"CarrierType": {
+				"enum": ["Aggregated", "Own"]
+			},
+			"ChangeTripDeliveryStatusUsecaseRequestBody": {
+				"required": ["status"],
+				"type": "object",
+				"properties": {
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					}
+				}
+			},
+			"CreateCarrierRequestBody": {
+				"required": ["name", "address", "document", "phoneNumber", "email", "contactName", "type"],
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"document": {
+						"type": "string"
+					},
+					"phoneNumber": {
+						"type": ["null", "string"]
+					},
+					"email": {
+						"type": "string"
+					},
+					"contactName": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/CarrierType"
+					}
+				}
+			},
+			"CreateCarrierResponse": {
+				"required": ["id", "displayId"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"CreateClientRequestBody": {
+				"required": ["name", "address", "document", "phoneNumber", "email", "contactName"],
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"document": {
+						"type": "string"
+					},
+					"phoneNumber": {
+						"type": ["null", "string"]
+					},
+					"email": {
+						"type": "string"
+					},
+					"contactName": {
+						"type": "string"
+					}
+				}
+			},
+			"CreateClientResponse": {
+				"required": ["id"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					}
+				}
+			},
+			"CreateDeliveryRequestBody": {
+				"required": [
+					"collectPoint",
+					"deliveryPoint",
+					"distance",
+					"clientId",
+					"price",
+					"units",
+					"description",
+					"additionalInformation",
+					"invoice",
+					"trunkType"
+				],
+				"type": "object",
+				"properties": {
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"units": {
+						"$ref": "#/components/schemas/DeliveryUnits"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalInformation": {
+						"type": ["null", "string"]
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					}
+				}
+			},
+			"CreateDeliveryResponse": {
+				"required": ["id"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					}
+				}
+			},
+			"CreateFleetCostRequest": {
+				"required": ["fleetId", "fleetCosts"],
+				"type": "object",
+				"properties": {
+					"fleetId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"fleetCosts": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/CreateFleetCostRequestItem"
+						}
+					}
+				}
+			},
+			"CreateFleetCostRequestItem": {
+				"required": ["type", "total", "paidAt", "description"],
+				"type": "object",
+				"properties": {
+					"type": {
+						"$ref": "#/components/schemas/FleetCostType"
+					},
+					"total": {
+						"$ref": "#/components/schemas/Price"
+					},
+					"paidAt": {
+						"type": ["null", "string"],
+						"format": "date-time"
+					},
+					"description": {
+						"type": ["null", "string"]
+					},
+					"metadata": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataRequest"
+							}
+						]
+					}
+				}
+			},
+			"CreateFleetRequest": {
+				"required": [
+					"vehicleType",
+					"trunkType",
+					"driverName",
+					"description",
+					"carNumber",
+					"carModel"
+				],
+				"type": "object",
+				"properties": {
+					"vehicleType": {
+						"$ref": "#/components/schemas/FleetVehicleType"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"driverName": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"carNumber": {
+						"type": "string"
+					},
+					"carModel": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"CreateFleetUsecaseResponse": {
+				"required": ["id", "displayId"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"CreateNewProposalRequest": {
+				"required": [
+					"creatorUserId",
+					"title",
+					"description",
+					"invoice",
+					"quantity",
+					"weigth",
+					"distance",
+					"daysToReceivePayment",
+					"price",
+					"notes",
+					"clientId",
+					"collectionPoint",
+					"deliveryPoint"
+				],
+				"type": "object",
+				"properties": {
+					"creatorUserId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"quantity": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"weigth": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["null", "integer", "string"],
+						"format": "int32"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["null", "number", "string"],
+						"format": "double"
+					},
+					"daysToReceivePayment": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"notes": {
+						"type": ["null", "string"]
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"collectionPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					}
+				}
+			},
+			"CreateNewProposalResponse": {
+				"required": ["id"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					}
+				}
+			},
+			"CreateNewTripRequestBody": {
+				"required": ["deliveryIds", "carrier", "routeType"],
+				"type": "object",
+				"properties": {
+					"deliveryIds": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					"carrier": {
+						"$ref": "#/components/schemas/CreateNewTripRequestCarrier"
+					},
+					"routeType": {
+						"$ref": "#/components/schemas/TripRouteType"
+					}
+				}
+			},
+			"CreateNewTripRequestCarrier": {
+				"required": ["id", "repass", "fleetId"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"repass": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"fleetId": {
+						"type": ["null", "string"],
+						"format": "uuid"
+					}
+				}
+			},
+			"CreateNewTripResponse": {
+				"required": ["id"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					}
+				}
+			},
+			"CreateOrganizationLogoUploadRequest": {
+				"required": ["contentType"],
+				"type": "object",
+				"properties": {
+					"contentType": {
+						"type": "string"
+					}
+				}
+			},
+			"CreateOrganizationLogoUploadResponse": {
+				"required": ["presignedUrl", "logoKey"],
+				"type": "object",
+				"properties": {
+					"presignedUrl": {
+						"type": "string"
+					},
+					"logoKey": {
+						"type": "string"
+					}
+				}
+			},
+			"CreateOrganizationRequest": {
+				"required": ["name", "description", "document", "documentType"],
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"document": {
+						"type": ["null", "string"]
+					},
+					"documentType": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"CreateOrganizationResponse": {
+				"required": ["id"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					}
+				}
+			},
+			"DashboardCarrierItem": {
+				"required": ["id", "name", "type", "deliveries"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/CarrierType"
+					},
+					"deliveries": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"DashboardClientItem": {
+				"required": ["id", "name", "deliveries"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"deliveries": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"DashboardEarningsResponse": {
+				"required": ["total", "repass", "costs", "profit"],
+				"type": "object",
+				"properties": {
+					"total": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					},
+					"repass": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					},
+					"costs": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					},
+					"profit": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					}
+				}
+			},
+			"DashboardLateDeliveryItem": {
+				"required": ["date", "deliveries"],
+				"type": "object",
+				"properties": {
+					"date": {
+						"type": "string"
+					},
+					"deliveries": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"DashboardMetric": {
+				"required": ["value", "variancePercentage"],
+				"type": "object",
+				"properties": {
+					"value": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"variancePercentage": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					}
+				}
+			},
+			"DashboardOverviewResponse": {
+				"required": ["totalDeliveries", "completedDeliveries", "cancelledDeliveries", "tripsMade"],
+				"type": "object",
+				"properties": {
+					"totalDeliveries": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					},
+					"completedDeliveries": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					},
+					"cancelledDeliveries": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					},
+					"tripsMade": {
+						"$ref": "#/components/schemas/DashboardMetric"
+					}
+				}
+			},
+			"DashboardResponse": {
+				"required": [
+					"createdTrips",
+					"completedTrips",
+					"completedTripsPercentage",
+					"topClients",
+					"lateDeliveries"
+				],
+				"type": "object",
+				"properties": {
+					"createdTrips": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"completedTrips": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"completedTripsPercentage": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"topClients": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/DashboardClientItem"
+						}
+					},
+					"lateDeliveries": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/DashboardLateDeliveryItem"
+						}
+					}
+				}
+			},
+			"DeliveryBoardCardResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"units": {
+						"$ref": "#/components/schemas/DeliveryUnits"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"tripId": {
+						"type": ["null", "string"],
+						"format": "uuid"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"DeliveryStatus": {
+				"enum": [
+					"Pending",
+					"InProgress",
+					"Completed",
+					"Cancelled",
+					"Assigned",
+					"Quote",
+					"ClientApproved"
+				]
+			},
+			"DeliveryUnits": {
+				"type": "object",
+				"properties": {
+					"unitCount": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"grossWeight": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"totalVolume": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"maxLength": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					}
+				}
+			},
+			"EditProposalUsecaseRequestBody": {
+				"type": "object",
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"quantity": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"weigth": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["null", "integer", "string"],
+						"format": "int32"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["null", "number", "string"],
+						"format": "double"
+					},
+					"daysToReceivePayment": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"notes": {
+						"type": ["null", "string"]
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"carrierId": {
+						"type": ["null", "string"],
+						"format": "uuid"
+					},
+					"collectionPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					}
+				}
+			},
+			"FleetCostDetailsResponse": {
+				"required": [
+					"id",
+					"fleetId",
+					"fleetName",
+					"carrierId",
+					"carrierName",
+					"type",
+					"total",
+					"metadata",
+					"paidAt",
+					"description",
+					"creatorUserId",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"fleetId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"fleetName": {
+						"type": "string"
+					},
+					"carrierId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"carrierName": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/FleetCostType"
+					},
+					"total": {
+						"$ref": "#/components/schemas/Price"
+					},
+					"metadata": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataDetailsResponse"
+							}
+						]
+					},
+					"paidAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"description": {
+						"type": "string"
+					},
+					"creatorUserId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"FleetCostMetadataDetailsResponse": {
+				"required": ["fuel", "repair", "toll"],
+				"type": "object",
+				"properties": {
+					"fuel": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataFuelDetailsResponse"
+							}
+						]
+					},
+					"repair": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataRepairDetailsResponse"
+							}
+						]
+					},
+					"toll": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataTollDetailsResponse"
+							}
+						]
+					}
+				}
+			},
+			"FleetCostMetadataFuelDetailsResponse": {
+				"required": ["liters", "fuelType", "vendor"],
+				"type": "object",
+				"properties": {
+					"liters": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"fuelType": {
+						"$ref": "#/components/schemas/FuelType"
+					},
+					"vendor": {
+						"type": "string"
+					}
+				}
+			},
+			"FleetCostMetadataFuelRequest": {
+				"required": ["liters", "fuelType", "vendor"],
+				"type": "object",
+				"properties": {
+					"liters": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"fuelType": {
+						"$ref": "#/components/schemas/FuelType"
+					},
+					"vendor": {
+						"type": "string"
+					}
+				}
+			},
+			"FleetCostMetadataRepairDetailsResponse": {
+				"required": ["vendor"],
+				"type": "object",
+				"properties": {
+					"vendor": {
+						"type": "string"
+					}
+				}
+			},
+			"FleetCostMetadataRepairRequest": {
+				"required": ["vendor"],
+				"type": "object",
+				"properties": {
+					"vendor": {
+						"type": "string"
+					}
+				}
+			},
+			"FleetCostMetadataRequest": {
+				"type": "object",
+				"properties": {
+					"fuel": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataFuelRequest"
+							}
+						]
+					},
+					"repair": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataRepairRequest"
+							}
+						]
+					},
+					"toll": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataTollRequest"
+							}
+						]
+					}
+				}
+			},
+			"FleetCostMetadataTollDetailsResponse": {
+				"required": ["vendor"],
+				"type": "object",
+				"properties": {
+					"vendor": {
+						"type": "string"
+					}
+				}
+			},
+			"FleetCostMetadataTollRequest": {
+				"required": ["vendor"],
+				"type": "object",
+				"properties": {
+					"vendor": {
+						"type": "string"
+					}
+				}
+			},
+			"FleetCostResponse": {
+				"required": [
+					"id",
+					"fleetId",
+					"fleetName",
+					"carrierId",
+					"carrierName",
+					"type",
+					"total",
+					"metadata",
+					"paidAt",
+					"description",
+					"creatorUserId",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"fleetId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"fleetName": {
+						"type": "string"
+					},
+					"carrierId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"carrierName": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/FleetCostType"
+					},
+					"total": {
+						"$ref": "#/components/schemas/Price"
+					},
+					"metadata": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataDetailsResponse"
+							}
+						]
+					},
+					"paidAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"description": {
+						"type": "string"
+					},
+					"creatorUserId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"FleetCostType": {
+				"enum": ["Fuel", "Toll", "Repair"]
+			},
+			"FleetTrunkType": {
+				"enum": ["Dry", "Refrigerated"]
+			},
+			"FleetVehicleType": {
+				"enum": ["Car", "Truck", "Utility", "Motorcycle", "Other", "Iveco", "Vuc"]
+			},
+			"ForgotPasswordRequest": {
+				"required": ["email"],
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string"
+					}
+				}
+			},
+			"FuelType": {
+				"enum": ["Gasoline", "Diesel", "Ethanol", "Electric"]
+			},
+			"GetClientDetailsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"zipCode": {
+						"type": "string"
+					},
+					"document": {
+						"type": "string"
+					},
+					"phoneNumber": {
+						"type": ["null", "string"]
+					},
+					"email": {
+						"type": "string"
+					},
+					"contactName": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"GetDeliveryDetailsResponse": {
+				"required": [
+					"id",
+					"displayId",
+					"externalDeliveryLinkId",
+					"collectPoint",
+					"deliveryPoint",
+					"distance",
+					"status",
+					"clientId",
+					"clientName",
+					"price",
+					"units",
+					"trunkType",
+					"description",
+					"additionalInformation",
+					"invoice",
+					"createdAt",
+					"updatedAt",
+					"finishedAt",
+					"cancellationReason",
+					"cancellationNote"
+				],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"externalDeliveryLinkId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"units": {
+						"$ref": "#/components/schemas/DeliveryUnits"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalInformation": {
+						"type": ["null", "string"]
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"finishedAt": {
+						"type": ["null", "string"],
+						"format": "date-time"
+					},
+					"cancellationReason": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/CancellationReason"
+							}
+						]
+					},
+					"cancellationNote": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"GetExternalDeliveryResponse": {
+				"required": [
+					"externalDeliveryLinkId",
+					"displayId",
+					"status",
+					"clientName",
+					"collectPoint",
+					"deliveryPoint",
+					"distance",
+					"price",
+					"units",
+					"trunkType",
+					"description",
+					"additionalInformation",
+					"invoice",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"properties": {
+					"externalDeliveryLinkId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"units": {
+						"$ref": "#/components/schemas/DeliveryUnits"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalInformation": {
+						"type": ["null", "string"]
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"GetFleetDetailsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"driverName": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"carNumber": {
+						"type": "string"
+					},
+					"carModel": {
+						"type": ["null", "string"]
+					},
+					"vehicleType": {
+						"$ref": "#/components/schemas/FleetVehicleType"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"GetProposalByIdUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"quantity": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"weigth": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["null", "integer", "string"],
+						"format": "int32"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["null", "number", "string"],
+						"format": "double"
+					},
+					"daysToReceivePayment": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"notes": {
+						"type": ["null", "string"]
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"carrierId": {
+						"type": ["null", "string"],
+						"format": "uuid"
+					},
+					"collectionPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"status": {
+						"type": "string"
+					}
+				}
+			},
+			"GetTripDetailsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"status": {
+						"$ref": "#/components/schemas/TripStatus"
+					},
+					"routeType": {
+						"$ref": "#/components/schemas/TripRouteType"
+					},
+					"totalPrice": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"carrierRepass": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"deliveriesCount": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"carrierId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"carrierName": {
+						"type": "string"
+					},
+					"fleetDescription": {
+						"type": ["null", "string"]
+					},
+					"fleetCarNumber": {
+						"type": ["null", "string"]
+					},
+					"statusHistories": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/GetTripDetailsUsecaseResponseDeliveryHistoryItem"
+						}
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"deliveries": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfGetTripDetailsUsecaseResponseDelivery"
+					}
+				}
+			},
+			"GetTripDetailsUsecaseResponseDelivery": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"units": {
+						"$ref": "#/components/schemas/DeliveryUnits"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalInformation": {
+						"type": ["null", "string"]
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"GetTripDetailsUsecaseResponseDeliveryHistoryItem": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"$ref": "#/components/schemas/TripStatus"
+					},
+					"message": {
+						"type": ["null", "string"]
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"HttpValidationProblemDetails": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": ["null", "string"]
+					},
+					"title": {
+						"type": ["null", "string"]
+					},
+					"status": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["null", "integer", "string"],
+						"format": "int32"
+					},
+					"detail": {
+						"type": ["null", "string"]
+					},
+					"instance": {
+						"type": ["null", "string"]
+					},
+					"errors": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					}
+				}
+			},
+			"IFormFile": {
+				"type": "string",
+				"format": "binary"
+			},
+			"ImportDeliveriesResponse": {
+				"required": ["deliveriesImported", "tripsCreated"],
+				"type": "object",
+				"properties": {
+					"deliveriesImported": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"tripsCreated": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"ListCarrierNamesUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/CarrierType"
+					}
+				}
+			},
+			"ListClientDeliverySummaryResponse": {
+				"required": ["items", "totals"],
+				"type": "object",
+				"properties": {
+					"items": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListClientDeliverySummaryResponseItem"
+					},
+					"totals": {
+						"$ref": "#/components/schemas/ListClientDeliverySummaryTotalsResponse"
+					}
+				}
+			},
+			"ListClientDeliverySummaryResponseItem": {
+				"required": [
+					"carrierName",
+					"deliveryDescription",
+					"deliveryCollectPoint",
+					"deliveryDeliveryPoint",
+					"fleetDetail",
+					"deliveryId",
+					"deliveryDisplayId",
+					"tripDeliveryId",
+					"tripId",
+					"updatedAt",
+					"invoice",
+					"price",
+					"additionalInformation"
+				],
+				"type": "object",
+				"properties": {
+					"carrierName": {
+						"type": "string"
+					},
+					"deliveryDescription": {
+						"type": "string"
+					},
+					"deliveryCollectPoint": {
+						"type": "string"
+					},
+					"deliveryDeliveryPoint": {
+						"type": "string"
+					},
+					"fleetDetail": {
+						"type": ["null", "string"]
+					},
+					"deliveryId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"deliveryDisplayId": {
+						"$ref": "#/components/schemas/PrefixId"
+					},
+					"tripDeliveryId": {
+						"$ref": "#/components/schemas/PrefixId"
+					},
+					"tripId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"price": {
+						"$ref": "#/components/schemas/Price"
+					},
+					"additionalInformation": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"ListClientDeliverySummaryTotalsResponse": {
+				"required": ["totalDeliveries", "totalPrice"],
+				"type": "object",
+				"properties": {
+					"totalDeliveries": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"totalPrice": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					}
+				}
+			},
+			"ListClientNamesUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"document": {
+						"type": "string"
+					}
+				}
+			},
+			"ListClientsResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"phoneNumber": {
+						"type": ["null", "string"]
+					},
+					"contactName": {
+						"type": "string"
+					}
+				}
+			},
+			"ListDeliveriesResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					},
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"units": {
+						"$ref": "#/components/schemas/DeliveryUnits"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"ListDeliveryCardsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"columns": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListDeliveryColumnCardsUsecaseResponse"
+						}
+					}
+				}
+			},
+			"ListDeliveryColumnCardsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					},
+					"cards": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfDeliveryBoardCardResponse"
+					}
+				}
+			},
+			"ListDeliverySummariesResponse": {
+				"type": "object",
+				"properties": {
+					"total": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"pending": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"transit": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"ListExternalDeliverySummaryResponse": {
+				"required": ["items", "totals"],
+				"type": "object",
+				"properties": {
+					"items": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListExternalDeliverySummaryResponseItem"
+					},
+					"totals": {
+						"$ref": "#/components/schemas/ListExternalDeliverySummaryTotalsResponse"
+					}
+				}
+			},
+			"ListExternalDeliverySummaryResponseItem": {
+				"required": [
+					"clientName",
+					"deliveryDescription",
+					"deliveryCollectPoint",
+					"deliveryDeliveryPoint",
+					"fleetDetail",
+					"deliveryId",
+					"deliveryDisplayId",
+					"tripDeliveryId",
+					"tripId",
+					"updatedAt",
+					"invoice",
+					"carrierRepass",
+					"additionalInformation"
+				],
+				"type": "object",
+				"properties": {
+					"clientName": {
+						"type": "string"
+					},
+					"deliveryDescription": {
+						"type": "string"
+					},
+					"deliveryCollectPoint": {
+						"type": "string"
+					},
+					"deliveryDeliveryPoint": {
+						"type": "string"
+					},
+					"fleetDetail": {
+						"type": ["null", "string"]
+					},
+					"deliveryId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"deliveryDisplayId": {
+						"$ref": "#/components/schemas/PrefixId"
+					},
+					"tripDeliveryId": {
+						"$ref": "#/components/schemas/PrefixId"
+					},
+					"tripId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"carrierRepass": {
+						"$ref": "#/components/schemas/Price"
+					},
+					"additionalInformation": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"ListExternalDeliverySummaryTotalsResponse": {
+				"required": ["totalDeliveries", "totalPrice"],
+				"type": "object",
+				"properties": {
+					"totalDeliveries": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"totalPrice": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					}
+				}
+			},
+			"ListFleetUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"description": {
+						"type": "string"
+					},
+					"carNumber": {
+						"type": "string"
+					},
+					"carModel": {
+						"type": ["null", "string"]
+					},
+					"vehicleType": {
+						"$ref": "#/components/schemas/FleetVehicleType"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"ListInternalDeliverySummaryResponse": {
+				"required": ["items", "totals"],
+				"type": "object",
+				"properties": {
+					"items": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListInternalDeliverySummaryResponseItem"
+					},
+					"totals": {
+						"$ref": "#/components/schemas/ListInternalDeliverySummaryTotalsResponse"
+					}
+				}
+			},
+			"ListInternalDeliverySummaryResponseItem": {
+				"required": [
+					"clientId",
+					"clientNane",
+					"carrierId",
+					"carrierName",
+					"deliveryDescription",
+					"deliveryCollectPoint",
+					"deliveryDeliveryPoint",
+					"deliveryId",
+					"deliveryDisplayId",
+					"tripDeliveryId",
+					"tripId",
+					"fleetId",
+					"fleetDisplayId",
+					"fleetDetail",
+					"invoice",
+					"price",
+					"priceRepass",
+					"createdAt",
+					"finishedAt",
+					"notes"
+				],
+				"type": "object",
+				"properties": {
+					"clientId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"clientNane": {
+						"type": "string"
+					},
+					"carrierId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"carrierName": {
+						"type": "string"
+					},
+					"deliveryDescription": {
+						"type": "string"
+					},
+					"deliveryCollectPoint": {
+						"type": "string"
+					},
+					"deliveryDeliveryPoint": {
+						"type": "string"
+					},
+					"deliveryId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"deliveryDisplayId": {
+						"$ref": "#/components/schemas/PrefixId"
+					},
+					"tripDeliveryId": {
+						"$ref": "#/components/schemas/PrefixId"
+					},
+					"tripId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"fleetId": {
+						"type": ["null", "string"],
+						"format": "uuid"
+					},
+					"fleetDisplayId": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/PrefixId"
+							}
+						]
+					},
+					"fleetDetail": {
+						"type": ["null", "string"]
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"priceRepass": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"finishedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"notes": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"ListInternalDeliverySummaryTotalsResponse": {
+				"required": ["totalDeliveries", "totalPrice", "totalRepass"],
+				"type": "object",
+				"properties": {
+					"totalDeliveries": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"totalPrice": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"totalRepass": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					}
+				}
+			},
+			"ListProposalCardsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"columns": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ProposalBoardColumnResponse"
+						}
+					}
+				}
+			},
+			"ListProposalColumnCardsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string"
+					},
+					"cards": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfProposalBoardCardResponse"
+					}
+				}
+			},
+			"ListTripCardResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"deliveriesCount": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"carrierId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"carrierName": {
+						"type": "string"
+					},
+					"routeType": {
+						"$ref": "#/components/schemas/TripRouteType"
+					},
+					"fleetDescription": {
+						"type": ["null", "string"]
+					},
+					"fleetCarNumber": {
+						"type": ["null", "string"]
+					},
+					"totalPrice": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"carrierRepass": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"ListTripsCardsUsecaseCardResponse": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"$ref": "#/components/schemas/TripStatus"
+					},
+					"cards": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfListTripCardResponse"
+					}
+				}
+			},
+			"ListTripsCardsUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"columns": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListTripsCardsUsecaseCardResponse"
+						}
+					}
+				}
+			},
+			"LoginRequest": {
+				"required": ["email", "password"],
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string"
+					},
+					"twoFactorCode": {
+						"type": ["null", "string"]
+					},
+					"twoFactorRecoveryCode": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"MarkProposalAsPendingUsecaseRequestBody": {
+				"required": ["carrierId"],
+				"type": "object",
+				"properties": {
+					"carrierId": {
+						"type": "string",
+						"format": "uuid"
+					}
+				}
+			},
+			"MarkTripAsCancelledRequestBody": {
+				"required": ["deliveriesToComplete", "reason", "editMessage"],
+				"type": "object",
+				"properties": {
+					"deliveriesToComplete": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					"reason": {
+						"$ref": "#/components/schemas/CancellationReason"
+					},
+					"editMessage": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfCarrierDetailsResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/CarrierDetailsResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfDeliveryBoardCardResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/DeliveryBoardCardResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfGetTripDetailsUsecaseResponseDelivery": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/GetTripDetailsUsecaseResponseDelivery"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListCarrierNamesUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListCarrierNamesUsecaseResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListClientDeliverySummaryResponseItem": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListClientDeliverySummaryResponseItem"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListClientNamesUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListClientNamesUsecaseResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListClientsResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListClientsResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListDeliveriesResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListDeliveriesResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListExternalDeliverySummaryResponseItem": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListExternalDeliverySummaryResponseItem"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListFleetUsecaseResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListFleetUsecaseResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListInternalDeliverySummaryResponseItem": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListInternalDeliverySummaryResponseItem"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfListTripCardResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ListTripCardResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseClientOfProposalBoardCardResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ProposalBoardCardResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetailsClient"
+					}
+				}
+			},
+			"OffsetPaginationResponseDetails": {
+				"type": "object",
+				"properties": {
+					"totalItems": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"pageSize": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"currentPage": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"hasMore": {
+						"type": "boolean"
+					},
+					"totalIPages": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"hasPrevious": {
+						"type": "boolean"
+					}
+				}
+			},
+			"OffsetPaginationResponseDetailsClient": {
+				"type": "object",
+				"properties": {
+					"totalItems": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"pageSize": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"currentPage": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"hasMore": {
+						"type": "boolean"
+					},
+					"totalIPages": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"hasPrevious": {
+						"type": "boolean"
+					}
+				}
+			},
+			"OffsetPaginationResponseOfFleetCostResponse": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/FleetCostResponse"
+						}
+					},
+					"details": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseDetails"
+					}
+				}
+			},
+			"OrganizationProfileResponse": {
+				"required": [
+					"id",
+					"name",
+					"description",
+					"document",
+					"contactEmail",
+					"contactPhoneNumber",
+					"address",
+					"logoUrl"
+				],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"document": {
+						"type": ["null", "string"]
+					},
+					"contactEmail": {
+						"type": "string"
+					},
+					"contactPhoneNumber": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"logoUrl": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"PrefixId": {},
+			"Price": {
+				"required": ["amount", "currency"],
+				"type": "object",
+				"properties": {
+					"amount": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"currency": {
+						"type": "string"
+					}
+				}
+			},
+			"ProposalBoardCardResponse": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"carrierName": {
+						"type": "string"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					}
+				}
+			},
+			"ProposalBoardColumnResponse": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string"
+					},
+					"cards": {
+						"$ref": "#/components/schemas/OffsetPaginationResponseClientOfProposalBoardCardResponse"
+					}
+				}
+			},
+			"ProposalStatus": {
+				"enum": ["Quote", "Pending", "InTransit", "Delivered", "Cancelled"]
+			},
+			"RefreshTokenRequest": {
+				"required": ["refreshToken", "organizationId"],
+				"type": "object",
+				"properties": {
+					"refreshToken": {
+						"type": "string"
+					},
+					"organizationId": {
+						"type": ["null", "string"],
+						"format": "uuid"
+					}
+				}
+			},
+			"RegisterUserRequest": {
+				"required": ["email", "password", "returnUrl"],
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string"
+					},
+					"returnUrl": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"ResendConfirmationEmailRequest": {
+				"required": ["email"],
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string"
+					}
+				}
+			},
+			"ResetPasswordRequest": {
+				"required": ["email", "resetCode", "newPassword"],
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string"
+					},
+					"resetCode": {
+						"type": "string"
+					},
+					"newPassword": {
+						"type": "string"
+					}
+				}
+			},
+			"SearchDeliveryResult": {
+				"required": ["id", "displayId", "clientName", "collectPoint", "deliveryPoint", "status"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DeliveryStatus"
+					}
+				}
+			},
+			"SearchOperationsResponse": {
+				"required": ["deliveries", "trips"],
+				"type": "object",
+				"properties": {
+					"deliveries": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/SearchDeliveryResult"
+						}
+					},
+					"trips": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/SearchTripResult"
+						}
+					}
+				}
+			},
+			"SearchTripResult": {
+				"required": ["id", "displayId", "carrierName", "status", "deliveriesCount"],
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"displayId": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"carrierName": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/TripStatus"
+					},
+					"deliveriesCount": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					}
+				}
+			},
+			"TripRouteType": {
+				"enum": ["Fastest", "Cheapest"]
+			},
+			"TripStatus": {
+				"enum": ["Pending", "InProgress", "Completed", "Cancelled"]
+			},
+			"TwoFactorRequest": {
+				"type": "object",
+				"properties": {
+					"enable": {
+						"type": ["null", "boolean"]
+					},
+					"twoFactorCode": {
+						"type": ["null", "string"]
+					},
+					"resetSharedKey": {
+						"type": "boolean"
+					},
+					"resetRecoveryCodes": {
+						"type": "boolean"
+					},
+					"forgetMachine": {
+						"type": "boolean"
+					}
+				}
+			},
+			"TwoFactorResponse": {
+				"required": ["sharedKey", "recoveryCodesLeft", "isTwoFactorEnabled", "isMachineRemembered"],
+				"type": "object",
+				"properties": {
+					"sharedKey": {
+						"type": "string"
+					},
+					"recoveryCodesLeft": {
+						"pattern": "^-?(?:0|[1-9]\\d*)$",
+						"type": ["integer", "string"],
+						"format": "int32"
+					},
+					"recoveryCodes": {
+						"type": ["null", "array"],
+						"items": {
+							"type": "string"
+						}
+					},
+					"isTwoFactorEnabled": {
+						"type": "boolean"
+					},
+					"isMachineRemembered": {
+						"type": "boolean"
+					}
+				}
+			},
+			"UpdateClientRequestBody": {
+				"required": ["name", "address", "document", "phoneNumber", "email", "contactName"],
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"document": {
+						"type": "string"
+					},
+					"phoneNumber": {
+						"type": ["null", "string"]
+					},
+					"email": {
+						"type": "string"
+					},
+					"contactName": {
+						"type": "string"
+					}
+				}
+			},
+			"UpdateDeliveryRequestBody": {
+				"required": [
+					"collectPoint",
+					"deliveryPoint",
+					"distance",
+					"price",
+					"units",
+					"description",
+					"additionalInformation",
+					"invoice"
+				],
+				"type": "object",
+				"properties": {
+					"collectPoint": {
+						"type": "string"
+					},
+					"deliveryPoint": {
+						"type": "string"
+					},
+					"distance": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"price": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					},
+					"units": {
+						"$ref": "#/components/schemas/DeliveryUnits"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalInformation": {
+						"type": ["null", "string"]
+					},
+					"invoice": {
+						"type": ["null", "string"]
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					}
+				}
+			},
+			"UpdateFleetCostRequest": {
+				"required": ["total", "paidAt", "description"],
+				"type": "object",
+				"properties": {
+					"total": {
+						"$ref": "#/components/schemas/Price"
+					},
+					"paidAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"description": {
+						"type": ["null", "string"]
+					},
+					"metadata": {
+						"oneOf": [
+							{
+								"type": "null"
+							},
+							{
+								"$ref": "#/components/schemas/FleetCostMetadataRequest"
+							}
+						]
+					}
+				}
+			},
+			"UpdateFleetRequest": {
+				"required": ["vehicleType", "trunkType", "description", "carNumber", "carModel"],
+				"type": "object",
+				"properties": {
+					"vehicleType": {
+						"$ref": "#/components/schemas/FleetVehicleType"
+					},
+					"trunkType": {
+						"$ref": "#/components/schemas/FleetTrunkType"
+					},
+					"description": {
+						"type": "string"
+					},
+					"carNumber": {
+						"type": "string"
+					},
+					"carModel": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"UpdateOrganizationProfileRequest": {
+				"required": [
+					"name",
+					"description",
+					"document",
+					"contactEmail",
+					"contactPhoneNumber",
+					"address",
+					"logoKey"
+				],
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"document": {
+						"type": "string"
+					},
+					"contactEmail": {
+						"type": "string"
+					},
+					"contactPhoneNumber": {
+						"type": "string"
+					},
+					"address": {
+						"$ref": "#/components/schemas/Address"
+					},
+					"logoKey": {
+						"type": ["null", "string"]
+					}
+				}
+			},
+			"UpdateTripRequestBody": {
+				"required": ["deliveryIds", "repass"],
+				"type": "object",
+				"properties": {
+					"deliveryIds": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"format": "uuid"
+						}
+					},
+					"repass": {
+						"pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+						"type": ["number", "string"],
+						"format": "double"
+					}
+				}
+			}
+		},
+		"securitySchemes": {
+			"Bearer": {
+				"type": "http",
+				"scheme": "bearer",
+				"bearerFormat": "JWT"
+			},
+			"api-key": {
+				"type": "apiKey",
+				"name": "api-key",
+				"in": "header"
+			}
+		}
+	},
+	"security": [
+		{
+			"Bearer": []
+		},
+		{
+			"api-key": []
+		}
+	],
+	"tags": [
+		{
+			"name": "Carriers"
+		},
+		{
+			"name": "Clients"
+		},
+		{
+			"name": "Dashboard"
+		},
+		{
+			"name": "Deliveries"
+		},
+		{
+			"name": "Fleet Costs"
+		},
+		{
+			"name": "Fleets"
+		},
+		{
+			"name": "Identity"
+		},
+		{
+			"name": "ListClientDeliverySummaryActionEndpoint"
+		},
+		{
+			"name": "ListExternalDeliverySummaryActionEndpoint"
+		},
+		{
+			"name": "ListInternalDeliverySummaryActionEndpoint"
+		},
+		{
+			"name": "Organizations"
+		},
+		{
+			"name": "Proposals"
+		},
+		{
+			"name": "Ret"
+		},
+		{
+			"name": "Search"
+		},
+		{
+			"name": "Trips"
+		}
+	]
+}

@@ -1,0 +1,211 @@
+{
+	"openapi": "3.0.3",
+	"info": {
+		"title": "Keycloak OpenID Connect endpoints",
+		"version": "1.0.0",
+		"description": "Hand-written subset of the Keycloak OIDC endpoints used by the web app. Keycloak does not publish an OpenAPI document, so keep this in sync with https://www.keycloak.org/docs-api/latest/rest-api/index.html#_openid_connect_protocol_endpoints."
+	},
+	"tags": [
+		{
+			"name": "Keycloak"
+		}
+	],
+	"paths": {
+		"/realms/{realm}/protocol/openid-connect/token": {
+			"post": {
+				"operationId": "postKeycloakToken",
+				"tags": ["Keycloak"],
+				"summary": "Exchange credentials, an authorization code or a refresh token for tokens",
+				"parameters": [
+					{
+						"name": "realm",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/x-www-form-urlencoded": {
+							"schema": {
+								"$ref": "#/components/schemas/TokenRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Tokens issued",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TokenResponse"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request or grant",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OAuthError"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Invalid client or credentials",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OAuthError"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/realms/{realm}/protocol/openid-connect/logout": {
+			"post": {
+				"operationId": "postKeycloakLogout",
+				"tags": ["Keycloak"],
+				"summary": "End the user session by revoking the refresh token",
+				"parameters": [
+					{
+						"name": "realm",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/x-www-form-urlencoded": {
+							"schema": {
+								"$ref": "#/components/schemas/LogoutRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"204": {
+						"description": "Session ended"
+					},
+					"400": {
+						"description": "Invalid refresh token",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OAuthError"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"TokenRequest": {
+				"type": "object",
+				"required": ["grant_type", "client_id"],
+				"properties": {
+					"grant_type": {
+						"type": "string",
+						"enum": ["password", "refresh_token", "authorization_code"]
+					},
+					"client_id": {
+						"type": "string"
+					},
+					"username": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string",
+						"format": "password"
+					},
+					"refresh_token": {
+						"type": "string"
+					},
+					"code": {
+						"type": "string"
+					},
+					"redirect_uri": {
+						"type": "string"
+					},
+					"code_verifier": {
+						"type": "string"
+					}
+				}
+			},
+			"LogoutRequest": {
+				"type": "object",
+				"required": ["client_id", "refresh_token"],
+				"properties": {
+					"client_id": {
+						"type": "string"
+					},
+					"refresh_token": {
+						"type": "string"
+					}
+				}
+			},
+			"TokenResponse": {
+				"type": "object",
+				"required": [
+					"access_token",
+					"expires_in",
+					"refresh_token",
+					"refresh_expires_in",
+					"token_type"
+				],
+				"properties": {
+					"access_token": {
+						"type": "string"
+					},
+					"expires_in": {
+						"type": "integer"
+					},
+					"refresh_token": {
+						"type": "string"
+					},
+					"refresh_expires_in": {
+						"type": "integer"
+					},
+					"token_type": {
+						"type": "string"
+					},
+					"id_token": {
+						"type": "string"
+					},
+					"scope": {
+						"type": "string"
+					},
+					"session_state": {
+						"type": "string"
+					}
+				}
+			},
+			"OAuthError": {
+				"type": "object",
+				"properties": {
+					"error": {
+						"type": "string"
+					},
+					"error_description": {
+						"type": "string"
+					}
+				}
+			}
+		}
+	}
+}

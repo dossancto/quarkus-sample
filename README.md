@@ -8,8 +8,27 @@ If you want to learn more about Quarkus, please visit its website: <https://quar
 
 - JDK 25
 - Docker (running). Postgres and Keycloak are started automatically for you.
+- Node.js 26 and pnpm 10 (Quinoa uses pnpm for the Svelte application).
 
 The Maven wrapper (`./mvnw`) is included, so you don't need to install Maven.
+
+## Svelte application
+
+The Svelte application from `src/main/webui/` is served by Quinoa at the root URL. Quinoa runs `pnpm install`
+and the Svelte build automatically; the checked-in `pnpm-lock.yaml` makes installs reproducible.
+
+The frontend defaults to the local Keycloak instance. To override it, copy
+`src/main/webui/.env.example` to `src/main/webui/.env` and set:
+
+```dotenv
+PUBLIC_KEYCLOAK_URL=http://localhost:8180
+PUBLIC_KEYCLOAK_REALM=shasha
+PUBLIC_KEYCLOAK_CLIENT_ID=shasha-app
+```
+
+The login flow uses the generated Orval + Svelte Query Keycloak client. Access and refresh tokens are
+stored in browser `localStorage`; access tokens are refreshed automatically before expiry. Registration
+uses Keycloak's hosted registration page and a PKCE authorization-code callback.
 
 ## Quick start
 
