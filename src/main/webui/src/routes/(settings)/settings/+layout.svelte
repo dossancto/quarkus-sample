@@ -20,7 +20,6 @@
 	import Tuning2Bold from '@iconify-svelte/solar/tuning-2-bold';
 	import Buildings2Bold from '@iconify-svelte/solar/buildings-2-bold';
 	import LogoutBold from '@iconify-svelte/solar/logout-2-bold';
-	import ArrowLeftBold from '@iconify-svelte/solar/arrow-left-bold';
 
 	let { children, data } = $props();
 	let sidebarOpen = $state(data.sidebarOpen);
@@ -95,9 +94,6 @@
 		<SidebarFooter>
 			<SidebarItem title={m['settings.sidebar.logout']()} onclick={() => (logoutDialogOpen = true)}>
 				{#snippet icon()}<LogoutBold height="1.2rem" />{/snippet}
-			</SidebarItem>
-			<SidebarItem href={resolve('/app')} title={m['settings.sidebar.go_back']()}>
-				{#snippet icon()}<ArrowLeftBold height="1.2rem" />{/snippet}
 			</SidebarItem>
 		</SidebarFooter>
 	</Sidebar>

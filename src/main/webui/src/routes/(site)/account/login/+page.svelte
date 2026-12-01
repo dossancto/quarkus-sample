@@ -43,7 +43,7 @@
 			const isSafeReturn = returnTo?.startsWith('/') && !returnTo.startsWith('//');
 			// returnTo was checked above to be an in-app path, so it can't leave the site.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			await goto(isSafeReturn && returnTo ? returnTo : resolve('/(app)/app'));
+			await goto(isSafeReturn && returnTo ? returnTo : resolve('/(settings)/settings/preferences'));
 		} catch {
 			errorMessage = m['auth.login.errors.generic']();
 		}
@@ -79,14 +79,6 @@
 					bind:value={password}
 					required
 				/>
-				<div class="mt-1 flex justify-end">
-					<a
-						href={resolve('/(site)/account/forgot-password')}
-						class="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-					>
-						{m['auth.forgot_password.link']()}
-					</a>
-				</div>
 			</Field>
 
 			<span class="align-center flex w-full justify-center">

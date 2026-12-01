@@ -14,7 +14,7 @@
 
 	<Navbar.Section type="end">
 		{#if isLoggedIn}
-			<Navbar.NavLink href="/app">{m['site.header.dashboard']()}</Navbar.NavLink>
+			<Navbar.NavLink href="/settings/preferences">{m['settings.sidebar.title']()}</Navbar.NavLink>
 		{:else}
 			<Navbar.NavLink href="/account/login">{m['site.header.login']()}</Navbar.NavLink>
 			<Navbar.NavLink href="/account/register">{m['site.header.register']()}</Navbar.NavLink>

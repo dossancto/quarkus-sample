@@ -21,10 +21,13 @@ export type Session = {
 
 export type SessionUser = {
 	id: string;
+	userId: string;
 	username: string;
 	email: string | null;
 	name: string;
 	uniqueName: string;
+	organizationId: string | null;
+	role: string[];
 	roles: string[];
 };
 
@@ -162,10 +165,13 @@ export function getSessionUser(): SessionUser | null {
 		id: claims.sub ?? '',
 		username,
 		email: claims.email ?? null,
-		name:
+	name:
 			claims.name ??
 			([claims.given_name, claims.family_name].filter(Boolean).join(' ') || username),
+		userId: claims.sub ?? '',
 		uniqueName: username,
+		organizationId: null,
+		role: claims.realm_access?.roles ?? [],
 		roles: claims.realm_access?.roles ?? []
 	};
 }

@@ -44,7 +44,7 @@
 			}
 
 			writeSession(response.data);
-			await goto(resolve('/(app)/app'));
+			await goto(resolve('/(settings)/settings/preferences'));
 		} catch {
 			failed = true;
 		}

@@ -1,23 +1,19 @@
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { getAccessToken, getSessionUser } from '$lib/auth/session';
-import { normalizeOperationsViewMode } from '$lib/operations-view-mode.svelte';
 import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = async ({ url }) => {
-	const accessToken = await getAccessToken();
-
-	if (!accessToken) {
-		const returnTo = `${url.pathname}${url.search}`;
+	if (!(await getAccessToken())) {
 		throw redirect(
 			307,
-			`${resolve('/(site)/account/login')}?returnTo=${encodeURIComponent(returnTo)}`
+			`${resolve('/(site)/account/login')}?returnTo=${encodeURIComponent(`${url.pathname}${url.search}`)}`
 		);
 	}
 
 	return {
 		sidebarOpen: true,
-		operationsViewMode: normalizeOperationsViewMode(undefined),
+		themeMode: 'light',
 		user: getSessionUser(),
 		organization: {
 			id: null,

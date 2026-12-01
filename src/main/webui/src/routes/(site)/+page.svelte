@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages.js';
-	import Counter from './Counter.svelte';
+	import { Button } from '$lib/custom-bit';
+	import { resolve } from '$app/paths';
 </script>
 
 <svelte:head>
@@ -9,7 +10,9 @@
 </svelte:head>
 
 <section>
-	<Counter />
+	<h1>{m['site.home.title']()}</h1>
+	<p>{m['site.home.description']()}</p>
+	<a href={resolve('/(site)/account/login')}><Button>{m['site.header.login']()}</Button></a>
 </section>
 
 <style>
