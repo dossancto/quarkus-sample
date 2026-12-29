@@ -6,7 +6,7 @@
 	let { data }: { data: PageData } = $props();
 	const user = $derived(data.user);
 
-	const helloQuery = createGetApiSecure()
+	const helloQuery = createGetApiSecure();
 </script>
 
 <svelte:head>
@@ -19,7 +19,7 @@
 		<h1 class="text-3xl font-semibold tracking-tight">{m['settings.account.title']()}</h1>
 		<p class="max-w-2xl text-sm text-muted-foreground">{m['settings.account.description']()}</p>
 
-		{helloQuery.data?.status }
+		{helloQuery.data?.status === 200 && helloQuery.data.data}
 	</header>
 
 	<section class="max-w-2xl rounded-3xl bg-card p-6 sm:p-8">

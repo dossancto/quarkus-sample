@@ -4,40 +4,23 @@
 	import { page } from '$app/state';
 	import { m } from '$lib/paraglide/messages.js';
 	import { Button, Field, Input, PasswordInput } from '$lib/custom-bit';
-	import { writeSession } from '$lib/auth/session';
-	import { keycloak } from '$lib/keycloak/config';
-	import {
-		createPostKeycloakToken,
-		TokenRequestGrantType
-	} from '$lib/orval/keycloak/generated/keycloak';
+	import { signIn } from '$lib/auth/session';
 
 	let email = $state('');
 	let password = $state('');
 	let errorMessage = $state('');
-
-	const tokenMutation = createPostKeycloakToken();
+	let submitting = $state(false);
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		errorMessage = '';
+		submitting = true;
 
 		try {
-			const response = await tokenMutation.mutateAsync({
-				realm: keycloak.realm,
-				data: {
-					grant_type: TokenRequestGrantType.password,
-					client_id: keycloak.clientId,
-					username: email,
-					password
-				}
-			});
-
-			if (response.status !== 200) {
+			if (!(await signIn(email, password))) {
 				errorMessage = m['auth.login.errors.invalid_credentials']();
 				return;
 			}
-
-			writeSession(response.data);
 
 			const returnTo = page.url.searchParams.get('returnTo');
 			const isSafeReturn = returnTo?.startsWith('/') && !returnTo.startsWith('//');
@@ -46,6 +29,8 @@
 			await goto(isSafeReturn && returnTo ? returnTo : resolve('/(settings)/settings/preferences'));
 		} catch {
 			errorMessage = m['auth.login.errors.generic']();
+		} finally {
+			submitting = false;
 		}
 	}
 </script>
@@ -82,12 +67,8 @@
 			</Field>
 
 			<span class="align-center flex w-full justify-center">
-				<Button
-					class="w-full"
-					variant="primary"
-					type="submit"
-					size="sm"
-					disabled={tokenMutation.isPending}>{m['auth.login.submit']()}</Button
+				<Button class="w-full" variant="primary" type="submit" size="sm" disabled={submitting}
+					>{m['auth.login.submit']()}</Button
 				>
 			</span>
 		</div>

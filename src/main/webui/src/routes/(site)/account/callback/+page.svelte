@@ -4,17 +4,10 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { m } from '$lib/paraglide/messages.js';
-	import { writeSession } from '$lib/auth/session';
+	import { exchangeAuthorizationCode } from '$lib/auth/session';
 	import { getRedirectUri, takePendingAuth } from '$lib/auth/registration';
-	import { keycloak } from '$lib/keycloak/config';
-	import {
-		createPostKeycloakToken,
-		TokenRequestGrantType
-	} from '$lib/orval/keycloak/generated/keycloak';
 
 	let failed = $state(false);
-
-	const tokenMutation = createPostKeycloakToken();
 
 	onMount(async () => {
 		const pending = takePendingAuth();
@@ -27,23 +20,17 @@
 		}
 
 		try {
-			const response = await tokenMutation.mutateAsync({
-				realm: keycloak.realm,
-				data: {
-					grant_type: TokenRequestGrantType.authorization_code,
-					client_id: keycloak.clientId,
-					code,
-					redirect_uri: getRedirectUri(),
-					code_verifier: pending.verifier
-				}
+			const signedIn = await exchangeAuthorizationCode({
+				code,
+				redirectUri: getRedirectUri(),
+				codeVerifier: pending.verifier
 			});
 
-			if (response.status !== 200) {
+			if (!signedIn) {
 				failed = true;
 				return;
 			}
 
-			writeSession(response.data);
 			await goto(resolve('/(settings)/settings/preferences'));
 		} catch {
 			failed = true;

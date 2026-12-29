@@ -1,10 +1,12 @@
 import { redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { getAccessToken, getSessionUser } from '$lib/auth/session';
+import { getSessionUser } from '$lib/auth/session';
 import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = async ({ url }) => {
-	if (!(await getAccessToken())) {
+	const user = await getSessionUser();
+
+	if (!user) {
 		throw redirect(
 			307,
 			`${resolve('/(site)/account/login')}?returnTo=${encodeURIComponent(`${url.pathname}${url.search}`)}`
@@ -14,7 +16,7 @@ export const load: LayoutLoad = async ({ url }) => {
 	return {
 		sidebarOpen: true,
 		themeMode: 'light',
-		user: getSessionUser(),
+		user,
 		organization: {
 			id: null,
 			name: '',
