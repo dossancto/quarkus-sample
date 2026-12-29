@@ -58,7 +58,7 @@ async function fetchThroughBff(
 ): Promise<OrvalResponse> {
 	const { customFetch, ...init } = options;
 	const fetchFn = customFetch ?? (browser ? fetch : await getServerFetch());
-	const response = await fetchFn(`/api${normalizePath(requestPath)}`, init);
+	const response = await fetchFn(`${normalizePath(requestPath)}`, init);
 
 	return toOrvalResponse(response);
 }

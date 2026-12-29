@@ -1,4 +1,11 @@
 services:
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13
+    environment:
+      Dashboard__Frontend__AuthMode: Unsecured
+    ports:
+      - 4318:18889
+      - 18888:18888
   postgres:
     image: postgres:17
     environment:
@@ -20,6 +27,14 @@ services:
       - "8180:8080"
     volumes:
       - ./src/main/resources/shasha-realm.json:/opt/keycloak/data/import/shasha-realm.json:ro
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13
+    environment:
+      Dashboard__Frontend__AuthMode: Unsecured
+    ports:
+      - 4318:18889
+      - 18888:18888
 
 volumes:
   postgres-data:

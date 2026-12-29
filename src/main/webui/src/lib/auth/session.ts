@@ -165,7 +165,7 @@ export function getSessionUser(): SessionUser | null {
 		id: claims.sub ?? '',
 		username,
 		email: claims.email ?? null,
-	name:
+		name:
 			claims.name ??
 			([claims.given_name, claims.family_name].filter(Boolean).join(' ') || username),
 		userId: claims.sub ?? '',

@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { createGetApiHello, createGetApiSecure } from '$lib/orval/generated';
 	import { m } from '$lib/paraglide/messages';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const user = $derived(data.user);
+
+	const helloQuery = createGetApiSecure()
 </script>
 
 <svelte:head>
@@ -15,6 +18,8 @@
 		<p class="text-sm font-medium text-primary">{m['settings.account.eyebrow']()}</p>
 		<h1 class="text-3xl font-semibold tracking-tight">{m['settings.account.title']()}</h1>
 		<p class="max-w-2xl text-sm text-muted-foreground">{m['settings.account.description']()}</p>
+
+		{helloQuery.data?.status }
 	</header>
 
 	<section class="max-w-2xl rounded-3xl bg-card p-6 sm:p-8">

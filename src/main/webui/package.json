@@ -22,7 +22,7 @@
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
-		"fetch:schema": "curl http://localhost:5000/openapi/v1.json > ./src/lib/orval/inputs/backend-scheme.json",
+		"fetch:schema": "curl 'http://localhost:8080/q/openapi?format=json' > ./src/lib/orval/inputs/backend-scheme.json",
 		"orval:sync": "orval --config ./orval.config.ts && pnpm run format",
 		"keycloak:sync": "orval --config ./orval.config.ts --project keycloakAPI && pnpm run format",
 		"api:sync": "pnpm run fetch:schema && pnpm run orval:sync"
