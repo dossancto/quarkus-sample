@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { createGetApiHello, createGetApiSecure } from '$lib/orval/generated';
+	import { createGetApiHello, createGetApiSecureAdmin } from '$lib/orval/generated';
 	import { m } from '$lib/paraglide/messages';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const user = $derived(data.user);
 
-	const helloQuery = createGetApiSecure();
+	const helloQuery = createGetApiSecureAdmin();
 </script>
 
 <svelte:head>
@@ -19,7 +19,7 @@
 		<h1 class="text-3xl font-semibold tracking-tight">{m['settings.account.title']()}</h1>
 		<p class="max-w-2xl text-sm text-muted-foreground">{m['settings.account.description']()}</p>
 
-		{helloQuery.data?.status === 200 && helloQuery.data.data}
+		{helloQuery.data?.status}
 	</header>
 
 	<section class="max-w-2xl rounded-3xl bg-card p-6 sm:p-8">

@@ -29,7 +29,6 @@ import java.util.stream.Stream;
  * behind an HttpOnly session cookie.
  */
 @Path("/auth")
-@Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthResource {
 
@@ -64,6 +63,7 @@ public class AuthResource {
 
     @POST
     @Path("/login")
+    @Consumes(MediaType.APPLICATION_JSON)
     public Response login(LoginRequest request) {
         if (request == null || blank(request.username()) || blank(request.password())) {
             return Response.status(Response.Status.BAD_REQUEST).build();
@@ -76,6 +76,7 @@ public class AuthResource {
 
     @POST
     @Path("/callback")
+    @Consumes(MediaType.APPLICATION_JSON)
     public Response callback(CallbackRequest request) {
         if (request == null || blank(request.code()) || blank(request.redirectUri()) || blank(request.codeVerifier())) {
             return Response.status(Response.Status.BAD_REQUEST).build();
